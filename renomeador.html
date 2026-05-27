@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Renomeador · ADM Gaming Brasil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050505;
+    --surface: #0f0f0f;
+    --surface-2: #181818;
+    --surface-3: #1f1f1f;
+    --border: #262626;
+    --border-strong: #3a3a3a;
+    --text: #ffffff;
+    --text-dim: #888888;
+    --text-muted: #555555;
+    --accent: #ffffff;
+    --accent-hover: #e5e5e5;
+    --success: #00d666;
+    --danger: #ff3855;
+    --warning: #ffb800;
+    --radius: 4px;
+    --radius-lg: 6px;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', 'SF Mono', Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+    font-feature-settings: 'cv11', 'ss01', 'ss03';
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Diagonal texture overlay on whole body */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(-45deg,
+        transparent 0,
+        transparent 14px,
+        rgba(255,255,255,0.012) 14px,
+        rgba(255,255,255,0.012) 15px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 32px 28px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ======== HEADER ======== */
+  .page-header {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 24px 28px;
+    margin-bottom: 36px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    position: relative;
+    overflow: hidden;
+  }
+  .page-header::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 45%;
+    background: repeating-linear-gradient(-45deg,
+      transparent 0,
+      transparent 10px,
+      rgba(255,255,255,0.025) 10px,
+      rgba(255,255,255,0.025) 11px);
+    -webkit-mask-image: linear-gradient(to left, black 0%, transparent 100%);
+    mask-image: linear-gradient(to left, black 0%, transparent 100%);
+    pointer-events: none;
+  }
+  .logo-wrap {
+    height: 58px;
+    min-width: 120px;
+    max-width: 180px;
+    flex-shrink: 0;
+    background: #000;
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    z-index: 2;
+    padding: 6px 14px;
+  }
+  .logo-wrap img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+  }
+  .logo-fallback {
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: -0.05em;
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-stretch: 125%;
+  }
+  .page-title-block {
+    position: relative;
+    z-index: 2;
+  }
+  .page-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .page-title {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .page-subtitle {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 6px;
+    letter-spacing: 0.02em;
+  }
+
+  /* ======== ALERTS ======== */
+  .browser-warn {
+    background: rgba(255, 56, 85, 0.07);
+    border: 1px solid rgba(255, 56, 85, 0.3);
+    color: var(--danger);
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    margin-bottom: 24px;
+    font-size: 13px;
+    display: none;
+    letter-spacing: 0.01em;
+  }
+  .browser-warn.show { display: block; }
+  .browser-warn strong { font-weight: 700; }
+
+  /* ======== STEPS ======== */
+  .steps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+
+  .step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px 22px 22px 26px;
+    position: relative;
+  }
+  .step::before {
+    content: '';
+    position: absolute;
+    top: 18px;
+    left: -1px;
+    width: 3px;
+    height: 28px;
+    background: var(--text);
+  }
+  .step-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .step-num {
+    width: 28px;
+    height: 28px;
+    background: var(--text);
+    color: #000;
+    border-radius: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+  }
+  .step-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .step-hint {
+    color: var(--text-dim);
+    font-size: 12px;
+    margin-top: 4px;
+    letter-spacing: 0.01em;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 180px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+    line-height: 1.7;
+  }
+  textarea:focus {
+    border-color: var(--text);
+    background: #000;
+  }
+  textarea::placeholder { color: var(--text-muted); }
+
+  .folder-area {
+    min-height: 180px;
+    border: 1.5px dashed var(--border-strong);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    cursor: pointer;
+    transition: all 0.18s;
+    background: var(--bg);
+  }
+  .folder-area:hover, .folder-area.dragover {
+    border-color: var(--text);
+    border-style: solid;
+    background: rgba(255,255,255,0.02);
+  }
+  .folder-area.selected {
+    border-style: solid;
+    border-color: var(--success);
+    background: rgba(0, 214, 102, 0.04);
+  }
+  .folder-icon { font-size: 32px; opacity: 0.7; margin-bottom: 12px; }
+  .folder-text {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .folder-hint { font-size: 11px; color: var(--text-dim); letter-spacing: 0.04em; }
+  .folder-stats {
+    font-size: 11px;
+    color: var(--success);
+    margin-top: 8px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.04em;
+  }
+
+  /* ======== PREVIEW ======== */
+  .preview {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 24px;
+    overflow: hidden;
+    display: none;
+  }
+  .preview.show { display: block; }
+  .preview-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: var(--surface-2);
+  }
+  .preview-header h2 {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+  .preview-stats {
+    display: flex;
+    gap: 18px;
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    letter-spacing: 0.04em;
+  }
+  .preview-stats span strong {
+    color: var(--text);
+    font-weight: 700;
+    font-family: var(--font-mono);
+  }
+
+  .row-list { max-height: 480px; overflow-y: auto; }
+  .row {
+    display: grid;
+    grid-template-columns: 36px 28px 28px 1fr 24px 1fr 36px;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 22px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    transition: background 0.1s;
+  }
+  .row:last-child { border-bottom: none; }
+  .row:hover { background: var(--surface-2); }
+  .row[draggable="true"] { cursor: grab; }
+  .row.dragging { opacity: 0.4; }
+  .row.drag-over { background: rgba(255,255,255,0.04); }
+  .row.error { background: rgba(255, 56, 85, 0.06); }
+  .row.success { background: rgba(0, 214, 102, 0.06); }
+  .row.disabled { opacity: 0.4; }
+  .row-index {
+    color: var(--text-muted);
+    font-size: 10px;
+    text-align: center;
+    font-family: var(--font-mono);
+    letter-spacing: 0.05em;
+  }
+  .row-check { display: flex; align-items: center; justify-content: center; }
+  .row-check input {
+    width: 14px;
+    height: 14px;
+    accent-color: var(--text);
+    cursor: pointer;
+  }
+  .row-handle {
+    color: var(--text-muted);
+    font-size: 14px;
+    text-align: center;
+    cursor: grab;
+    user-select: none;
+    transition: color 0.15s;
+  }
+  .row:hover .row-handle { color: var(--text-dim); }
+  .row-old, .row-new {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.01em;
+  }
+  .row-old { color: var(--text-dim); }
+  .row-new { color: var(--text); font-weight: 500; }
+  .row-new.skip { color: var(--text-muted); font-style: italic; font-weight: 400; }
+  .row-new.missing { color: var(--danger); font-weight: 500; }
+  .row-arrow { text-align: center; color: var(--text-muted); font-family: var(--font-mono); }
+  .row-status { font-size: 14px; text-align: center; font-weight: 700; }
+  .row.success .row-status { color: var(--success); }
+  .row.error .row-status { color: var(--danger); }
+
+  /* ======== ACTIONS ======== */
+  .actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    padding: 16px 22px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 11px 20px;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: var(--font-sans);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    transition: all 0.15s;
+  }
+  .btn:hover:not(:disabled) {
+    border-color: var(--text);
+    background: rgba(255,255,255,0.04);
+  }
+  .btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--text);
+    color: #000;
+    border-color: var(--text);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(255,255,255,0.12);
+  }
+  .btn-ghost { background: transparent; border-color: var(--border); }
+  .btn-ghost:hover:not(:disabled) { background: var(--surface-3); }
+  .btn-icon { font-size: 13px; margin-right: 4px; vertical-align: -1px; }
+
+  /* ======== ERROR LOG ======== */
+  .error-log {
+    background: var(--surface);
+    border: 1px solid var(--danger);
+    border-radius: var(--radius-lg);
+    margin-bottom: 24px;
+    display: none;
+    overflow: hidden;
+  }
+  .error-log.show { display: block; }
+  .error-log-header {
+    padding: 14px 22px;
+    background: rgba(255, 56, 85, 0.08);
+    color: var(--danger);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border-bottom: 1px solid rgba(255, 56, 85, 0.2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .error-log-body {
+    padding: 14px 22px;
+    font-size: 12px;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+  .error-log-body .err-item {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+  }
+  .error-log-body .err-item:last-child { border-bottom: none; }
+  .error-log-body .err-file { color: var(--text-dim); font-size: 11px; }
+  .error-log-body .err-msg { color: var(--danger); margin-top: 4px; font-size: 11px; }
+  .btn-close-error {
+    background: transparent;
+    border: none;
+    color: var(--danger);
+    cursor: pointer;
+    font-size: 18px;
+    padding: 0 4px;
+  }
+
+  /* ======== TOAST ======== */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    padding: 14px 20px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 16px 50px rgba(0,0,0,0.6);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    max-width: 380px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.25s;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.success { border-color: var(--success); }
+  .toast.error { border-color: var(--danger); }
+
+  /* ======== HELP ======== */
+  details summary {
+    cursor: pointer;
+    color: var(--text-dim);
+    font-size: 11px;
+    user-select: none;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+  }
+  details summary:hover { color: var(--text); }
+  details[open] summary { margin-bottom: 12px; }
+  .help-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+    font-size: 12.5px;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+  .help-block strong { color: var(--text); font-weight: 600; }
+  .help-block code {
+    background: var(--bg);
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #555; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="page-header">
+    <div class="logo-wrap">
+      <img src="data:image/png;base64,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" alt="ADM Gaming Brasil">
+    </div>
+    <div class="page-title-block">
+      <div class="page-eyebrow">Tools · Pipeline de Criativos</div>
+      <h1 class="page-title">Renomeador</h1>
+      <p class="page-subtitle">Cola códigos · seleciona pasta · renomeia em massa</p>
+    </div>
+  </header>
+
+  <div id="browserWarn" class="browser-warn">
+    <strong>Atenção:</strong> use <strong>Chrome ou Edge</strong>. Seu navegador não suporta o rename direto no disco.
+  </div>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">1</div>
+        <div>
+          <div class="step-title">Cole os códigos do Histórico</div>
+          <div class="step-hint">Um por linha · ordem = ordem dos arquivos</div>
+        </div>
+      </div>
+      <textarea id="codesInput" placeholder="Exemplo:
+7K_AVIATOR_HT500_VID_ST_IA_26.05.26_MUR_V01
+7K_AVIATOR_HT500_VID_ST_IA_26.05.26_MUR_V02
+7K_AVIATOR_HT500_VID_ST_IA_26.05.26_MUR_V03
+..."></textarea>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">2</div>
+        <div>
+          <div class="step-title">Selecione a pasta dos criativos</div>
+          <div class="step-hint">Permissão de escrita pedida 1x · arquivos listados automaticamente</div>
+        </div>
+      </div>
+      <div class="folder-area" id="folderArea">
+        <div class="folder-icon">▣</div>
+        <div class="folder-text" id="folderText">Clique para selecionar pasta</div>
+        <div class="folder-hint" id="folderHint">ou arraste uma pasta aqui</div>
+        <div class="folder-stats" id="folderStats" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="error-log" id="errorLog">
+    <div class="error-log-header">
+      <span id="errorLogTitle">Erros</span>
+      <button class="btn-close-error" id="btnCloseError">×</button>
+    </div>
+    <div class="error-log-body" id="errorLogBody"></div>
+  </div>
+
+  <div class="preview" id="preview">
+    <div class="preview-header">
+      <h2>Pré-visualização</h2>
+      <div class="preview-stats">
+        <span><strong id="statSelected">0</strong>/<strong id="statTotal">0</strong> arquivos</span>
+        <span><strong id="statCodes">0</strong> códigos</span>
+        <span><strong id="statMatch">0</strong> a renomear</span>
+      </div>
+    </div>
+    <div class="row-list" id="rowList"></div>
+    <div class="actions">
+      <button class="btn btn-ghost" id="btnSelectAll">Selecionar tudo</button>
+      <button class="btn btn-ghost" id="btnSelectNone">Desmarcar tudo</button>
+      <button class="btn" id="btnCopyCodes"><span class="btn-icon">⎘</span> Copiar nomes</button>
+      <button class="btn btn-primary" id="btnRename" disabled><span class="btn-icon">▶</span> Renomear no disco</button>
+    </div>
+  </div>
+
+  <details>
+    <summary>Como funciona / dicas</summary>
+    <div class="help-block" style="margin-top:10px">
+      <strong>Fluxo recomendado:</strong><br>
+      1. No <code>DATABASE DE CRIATIVOS.xlsx</code>, gere os códigos no Gerador_Lote.<br>
+      2. Cole na coluna A do Histórico → IDs sequenciais são criados.<br>
+      3. Copie a coluna de códigos (Ctrl+C) e cole aqui no campo 1.<br>
+      4. Clique no campo 2, selecione a pasta dos arquivos, autorize escrita.<br>
+      5. Confira a pré-visualização — arraste pra reordenar, desmarque arquivos extras.<br>
+      6. Clique em <strong>Renomear no disco</strong>.<br><br>
+      <strong>Observações:</strong><br>
+      • A extensão original é mantida (<code>arquivo.mp4</code> vira <code>CODIGO.mp4</code>).<br>
+      • Pode colar várias colunas do Excel — o parser pega só a última (= o código).<br>
+      • Se algo falhar com <code>.move()</code>, cai automaticamente em copy+delete.<br>
+      • Funciona em <strong>Chrome 110+ e Edge 110+</strong>.
+    </div>
+  </details>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+const state = {
+  dirHandle: null,
+  files: [],
+  codes: [],
+  draggedIndex: null,
+  invalidCount: 0
+};
+
+const hasFSA = 'showDirectoryPicker' in window;
+if (!hasFSA) document.getElementById('browserWarn').classList.add('show');
+
+// ============================================================
+// CODES INPUT
+// ============================================================
+const codesInput = document.getElementById('codesInput');
+codesInput.addEventListener('input', () => {
+  state.codes = codesInput.value
+    .split('\n')
+    .map(line => {
+      if (line.includes('\t')) {
+        const parts = line.split('\t');
+        return parts[parts.length - 1].trim();
+      }
+      return line.trim();
+    })
+    .filter(s => s.length > 0)
+    .filter(s => !/^(código|codigo)\s+final$/i.test(s));
+  render();
+});
+
+function getInvalidReason(name) {
+  if (!name) return null;
+  if (/[\x00-\x1f]/.test(name)) return 'contém tab/quebra de linha';
+  if (/[<>:"/\\|?*]/.test(name)) return 'caractere proibido (< > : " / \\ | ? *)';
+  if (/^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\.|$)/i.test(name)) return 'nome reservado do Windows';
+  if (/[. ]$/.test(name)) return 'termina com ponto ou espaço';
+  if (name.length > 240) return 'nome muito longo';
+  return null;
+}
+
+// ============================================================
+// FOLDER SELECTION
+// ============================================================
+const folderArea = document.getElementById('folderArea');
+
+folderArea.addEventListener('click', async () => {
+  if (!hasFSA) { showToast('Use Chrome ou Edge', 'error'); return; }
+  try {
+    const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+    await useDirectoryHandle(handle);
+  } catch (e) {
+    if (e.name !== 'AbortError') showError('Erro ao abrir pasta', e.message);
+  }
+});
+
+['dragenter', 'dragover'].forEach(ev => {
+  folderArea.addEventListener(ev, e => {
+    e.preventDefault(); e.stopPropagation();
+    folderArea.classList.add('dragover');
+  });
+});
+['dragleave', 'drop'].forEach(ev => {
+  folderArea.addEventListener(ev, e => {
+    e.preventDefault(); e.stopPropagation();
+    if (ev === 'dragleave') folderArea.classList.remove('dragover');
+  });
+});
+
+folderArea.addEventListener('drop', async e => {
+  e.preventDefault();
+  folderArea.classList.remove('dragover');
+  for (const item of e.dataTransfer.items) {
+    if (item.kind !== 'file' || !item.getAsFileSystemHandle) continue;
+    try {
+      const handle = await item.getAsFileSystemHandle();
+      if (handle.kind === 'directory') {
+        const perm = await handle.requestPermission({ mode: 'readwrite' });
+        if (perm !== 'granted') { showError('Permissão negada', 'Autorize escrita na pasta'); return; }
+        await useDirectoryHandle(handle);
+        return;
+      }
+    } catch (err) {}
+  }
+  showError('Arraste uma PASTA', 'Arraste o ícone da pasta inteira, não arquivos individuais.');
+});
+
+async function useDirectoryHandle(handle) {
+  state.dirHandle = handle;
+  state.files = [];
+  try {
+    for await (const entry of handle.values()) {
+      if (entry.kind !== 'file') continue;
+      if (entry.name.startsWith('.') || entry.name.toLowerCase().endsWith('.lnk')) continue;
+      state.files.push({ handle: entry, name: entry.name, selected: true, status: null });
+    }
+  } catch (e) {
+    showError('Erro ao listar arquivos', e.message);
+    return;
+  }
+  state.files.sort((a, b) => a.name.localeCompare(b.name, 'pt', { numeric: true }));
+  folderArea.classList.add('selected');
+  document.getElementById('folderText').textContent = handle.name || 'Pasta selecionada';
+  document.getElementById('folderHint').style.display = 'none';
+  const stats = document.getElementById('folderStats');
+  stats.style.display = 'block';
+  stats.textContent = `▣ ${state.files.length} ARQUIVO${state.files.length !== 1 ? 'S' : ''} ENCONTRADO${state.files.length !== 1 ? 'S' : ''}`;
+  hideError();
+  render();
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+const preview = document.getElementById('preview');
+const rowList = document.getElementById('rowList');
+const btnRename = document.getElementById('btnRename');
+
+function render() {
+  const selectedFiles = state.files.filter(f => f.selected);
+  const nSel = selectedFiles.length;
+  const nTotal = state.files.length;
+  const nCodes = state.codes.length;
+  const nMatch = Math.min(nSel, nCodes);
+
+  document.getElementById('statSelected').textContent = String(nSel).padStart(2, '0');
+  document.getElementById('statTotal').textContent = String(nTotal).padStart(2, '0');
+  document.getElementById('statCodes').textContent = String(nCodes).padStart(2, '0');
+  document.getElementById('statMatch').textContent = String(nMatch).padStart(2, '0');
+
+  if (nTotal === 0 && nCodes === 0) { preview.classList.remove('show'); return; }
+  preview.classList.add('show');
+
+  let codeIdx = 0;
+  const rows = [];
+  let invalidCount = 0;
+
+  for (let i = 0; i < state.files.length; i++) {
+    const f = state.files[i];
+    let newName = null;
+    let kind = 'normal';
+    let invalidReason = null;
+    if (f.selected) {
+      if (codeIdx < state.codes.length) {
+        newName = state.codes[codeIdx] + getExt(f.name);
+        invalidReason = getInvalidReason(newName);
+        if (invalidReason) { kind = 'invalid'; invalidCount++; }
+        codeIdx++;
+      } else { newName = '(sem código)'; kind = 'missing'; }
+    } else { newName = '(não selecionado)'; kind = 'skip'; }
+    rows.push({ fileIdx: i, oldName: f.name, newName, kind, status: f.status, selected: f.selected, invalidReason });
+  }
+  while (codeIdx < state.codes.length) {
+    rows.push({ fileIdx: -1, oldName: '(sem arquivo)', newName: state.codes[codeIdx] + ' ?', kind: 'missing', status: null, selected: false });
+    codeIdx++;
+  }
+  state.invalidCount = invalidCount;
+
+  rowList.innerHTML = rows.map((r, i) => {
+    const checked = r.fileIdx >= 0 && r.selected ? 'checked' : '';
+    const disabled = r.fileIdx < 0 ? 'disabled' : '';
+    const classes = ['row'];
+    if (r.fileIdx < 0) classes.push('disabled');
+    if (!r.selected && r.fileIdx >= 0) classes.push('disabled');
+    if (r.status === 'success') classes.push('success');
+    if (r.status === 'error') classes.push('error');
+    if (r.kind === 'invalid') classes.push('error');
+    const newClass = r.kind === 'missing' ? 'row-new missing'
+      : r.kind === 'skip' ? 'row-new skip'
+      : r.kind === 'invalid' ? 'row-new missing' : 'row-new';
+    const statusIcon = r.status === 'success' ? '✓' : r.status === 'error' ? '✗' : (r.kind === 'invalid' ? '!' : '');
+    const newTitle = r.invalidReason ? `INVÁLIDO: ${r.invalidReason} — "${r.newName}"` : r.newName;
+    const draggable = r.fileIdx >= 0 ? 'true' : 'false';
+    return `
+      <div class="${classes.join(' ')}" draggable="${draggable}" data-fileidx="${r.fileIdx}" data-rowidx="${i}">
+        <div class="row-index">${String(i + 1).padStart(2, '0')}</div>
+        <div class="row-check"><input type="checkbox" ${checked} ${disabled} data-fileidx="${r.fileIdx}"></div>
+        <div class="row-handle">⋮⋮</div>
+        <div class="row-old" title="${escapeAttr(r.oldName)}">${escapeHtml(r.oldName)}</div>
+        <div class="row-arrow">→</div>
+        <div class="${newClass}" title="${escapeAttr(newTitle)}">${escapeHtml(r.newName)}</div>
+        <div class="row-status">${statusIcon}</div>
+      </div>`;
+  }).join('');
+
+  btnRename.disabled = nMatch === 0 || !hasFSA || !state.dirHandle || invalidCount > 0;
+  if (invalidCount > 0) {
+    const firstInvalid = rows.find(r => r.kind === 'invalid');
+    showError(
+      `${invalidCount} código(s) com nome inválido`,
+      `Motivo: ${firstInvalid.invalidReason}. Provavelmente você copiou várias colunas do sheets. ` +
+      `Cole apenas a coluna do código.`
+    );
+  } else {
+    const errEl = document.getElementById('errorLog');
+    if (errEl.classList.contains('show') &&
+        document.getElementById('errorLogTitle').textContent.includes('código(s) com nome inválido')) {
+      hideError();
+    }
+  }
+}
+
+function getExt(name) { const m = name.match(/\.[^.]+$/); return m ? m[0] : ''; }
+function escapeHtml(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escapeAttr(s) { return String(s ?? '').replace(/"/g,'&quot;'); }
+
+// ============================================================
+// ROW INTERACTIONS
+// ============================================================
+rowList.addEventListener('change', e => {
+  if (e.target.type !== 'checkbox') return;
+  const idx = parseInt(e.target.dataset.fileidx);
+  if (idx < 0 || idx >= state.files.length) return;
+  state.files[idx].selected = e.target.checked;
+  state.files[idx].status = null;
+  render();
+});
+
+rowList.addEventListener('dragstart', e => {
+  const row = e.target.closest('.row');
+  if (!row || row.getAttribute('draggable') !== 'true') return;
+  state.draggedIndex = parseInt(row.dataset.fileidx);
+  row.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+});
+rowList.addEventListener('dragend', e => {
+  const row = e.target.closest('.row');
+  if (row) row.classList.remove('dragging');
+  rowList.querySelectorAll('.row.drag-over').forEach(r => r.classList.remove('drag-over'));
+});
+rowList.addEventListener('dragover', e => {
+  e.preventDefault();
+  const row = e.target.closest('.row');
+  if (!row || row.getAttribute('draggable') !== 'true') return;
+  rowList.querySelectorAll('.row.drag-over').forEach(r => r.classList.remove('drag-over'));
+  row.classList.add('drag-over');
+});
+rowList.addEventListener('drop', e => {
+  e.preventDefault();
+  const row = e.target.closest('.row');
+  if (!row) return;
+  const dropIdx = parseInt(row.dataset.fileidx);
+  const dragIdx = state.draggedIndex;
+  if (dragIdx === null || dragIdx < 0 || dropIdx < 0 || dragIdx === dropIdx) return;
+  const [moved] = state.files.splice(dragIdx, 1);
+  state.files.splice(dropIdx, 0, moved);
+  state.draggedIndex = null;
+  render();
+});
+
+// ============================================================
+// ACTIONS
+// ============================================================
+document.getElementById('btnSelectAll').addEventListener('click', () => {
+  state.files.forEach(f => { f.selected = true; f.status = null; });
+  render();
+});
+document.getElementById('btnSelectNone').addEventListener('click', () => {
+  state.files.forEach(f => { f.selected = false; f.status = null; });
+  render();
+});
+
+document.getElementById('btnCopyCodes').addEventListener('click', () => {
+  const selected = state.files.filter(f => f.selected);
+  const max = Math.min(selected.length, state.codes.length);
+  if (max === 0) { showToast('Nada pra copiar.', 'error'); return; }
+  const names = [];
+  for (let i = 0; i < max; i++) names.push(state.codes[i] + getExt(selected[i].name));
+  navigator.clipboard.writeText(names.join('\n')).then(
+    () => showToast(`${names.length} nome${names.length !== 1 ? 's' : ''} copiado${names.length !== 1 ? 's' : ''}`, 'success'),
+    () => showToast('Falhou ao copiar.', 'error')
+  );
+});
+
+document.getElementById('btnCloseError').addEventListener('click', hideError);
+
+btnRename.addEventListener('click', async () => {
+  if (!state.dirHandle) { showError('Sem pasta', 'Selecione uma pasta primeiro'); return; }
+  let perm = await state.dirHandle.queryPermission({ mode: 'readwrite' });
+  if (perm !== 'granted') {
+    perm = await state.dirHandle.requestPermission({ mode: 'readwrite' });
+    if (perm !== 'granted') {
+      showError('Sem permissão', 'Autorize escrita na pasta. Clique em "Permitir" quando o navegador pedir.');
+      return;
+    }
+  }
+  const selected = state.files.filter(f => f.selected);
+  const max = Math.min(selected.length, state.codes.length);
+  if (max === 0) return;
+  btnRename.disabled = true;
+  btnRename.innerHTML = '<span class="btn-icon">⏳</span> Renomeando...';
+  state.files.forEach(f => { f.status = null; });
+  let ok = 0, fail = 0;
+  const errors = [];
+  for (let i = 0; i < max; i++) {
+    const file = selected[i];
+    const oldName = file.name;
+    const newName = state.codes[i] + getExt(oldName);
+    if (newName === oldName) { file.status = 'success'; ok++; continue; }
+    try {
+      let conflict = false;
+      try { await state.dirHandle.getFileHandle(newName); conflict = true; } catch (e) {}
+      if (conflict) throw new Error(`Já existe "${newName}" na pasta`);
+      let renamed = false;
+      if (typeof file.handle.move === 'function') {
+        try { await file.handle.move(newName); renamed = true; }
+        catch (mvErr) { console.warn(`move() falhou em ${oldName}, fallback:`, mvErr); }
+      }
+      if (!renamed) {
+        const srcFile = await file.handle.getFile();
+        const destHandle = await state.dirHandle.getFileHandle(newName, { create: true });
+        const writable = await destHandle.createWritable();
+        await writable.write(srcFile);
+        await writable.close();
+        await state.dirHandle.removeEntry(oldName);
+        file.handle = destHandle;
+      }
+      file.name = newName;
+      file.status = 'success';
+      ok++;
+    } catch (err) {
+      file.status = 'error';
+      fail++;
+      errors.push({ file: oldName, target: newName, msg: err.message || String(err) });
+      console.error(`Falha ao renomear ${oldName} → ${newName}:`, err);
+    }
+  }
+  btnRename.innerHTML = '<span class="btn-icon">▶</span> Renomear no disco';
+  btnRename.disabled = false;
+  if (fail === 0) {
+    showToast(`✓ ${ok} arquivo${ok !== 1 ? 's' : ''} renomeado${ok !== 1 ? 's' : ''}`, 'success');
+    hideError();
+  } else {
+    showToast(`${ok} ok · ${fail} falharam`, 'error');
+    showErrorList(errors);
+  }
+  render();
+});
+
+// ============================================================
+// ERRORS / TOAST
+// ============================================================
+const errorLog = document.getElementById('errorLog');
+const errorLogBody = document.getElementById('errorLogBody');
+const errorLogTitle = document.getElementById('errorLogTitle');
+
+function showError(title, msg) {
+  errorLogTitle.textContent = title;
+  errorLogBody.innerHTML = `<div class="err-item"><div class="err-msg">${escapeHtml(msg)}</div></div>`;
+  errorLog.classList.add('show');
+  errorLog.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function showErrorList(errors) {
+  errorLogTitle.textContent = `${errors.length} erro${errors.length !== 1 ? 's' : ''} ao renomear`;
+  errorLogBody.innerHTML = errors.map(e => `
+    <div class="err-item">
+      <div class="err-file">${escapeHtml(e.file)} → ${escapeHtml(e.target)}</div>
+      <div class="err-msg">${escapeHtml(e.msg)}</div>
+    </div>`).join('');
+  errorLog.classList.add('show');
+  errorLog.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function hideError() { errorLog.classList.remove('show'); }
+
+const toast = document.getElementById('toast');
+let toastTimer;
+function showToast(msg, type = '') {
+  clearTimeout(toastTimer);
+  toast.textContent = msg;
+  toast.className = 'toast show ' + type;
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 4000);
+}
+
+// ============================================================
+// AUTO-FILL DA URL (?codes=CODE1,CODE2 ou ?codes=CODE1%0ACODE2)
+// ============================================================
+// Quando o Gerador web (Apps Script) abre o renomeador,
+// passa os códigos via URL pra preencher a textarea automaticamente.
+(function loadCodesFromURL() {
+  const params = new URLSearchParams(window.location.search);
+  const codesParam = params.get('codes');
+  if (!codesParam) return;
+  const decoded = decodeURIComponent(codesParam)
+    .replace(/[,;]/g, '\n')
+    .replace(/\r/g, '')
+    .split('\n')
+    .map(s => s.trim())
+    .filter(Boolean)
+    .join('\n');
+  codesInput.value = decoded;
+  codesInput.dispatchEvent(new Event('input'));
+  showToast(`${decoded.split('\n').length} código(s) carregado(s) da URL`, 'success');
+})();
+
+render();
+</script>
+</body>
+</html>
